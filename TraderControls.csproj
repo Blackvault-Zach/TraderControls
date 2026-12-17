@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- TraderControls: how much traders stock, how much money they get, how often they restock, and rare items. Compiled against the Meitou.References package, never copied. -->
+
+  <PropertyGroup>
+    <AssemblyName>TraderControls</AssemblyName>
+    <RootNamespace>TraderControls</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Meitou.References" Version="$(MeitouVersion)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="meitou.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="TraderControls.mod" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>
