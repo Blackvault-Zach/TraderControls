@@ -15,7 +15,7 @@ Settings are in Settings > Mods > TraderControls. A change applies from each tra
 
 ## Install
 
-Subscribe on the Steam Workshop, or copy the built `TraderControls` folder (`TraderControls.dll`, `meitou.json`, `TraderControls.mod`) into `Kenshi/mods/`. Requires Meitou 0.31 or later. Independent of TradeJobs.
+Subscribe on the Steam Workshop, or copy the built `TraderControls` folder (`TraderControls.dll`, `meitou.json`, `TraderControls.mod`) into `Kenshi/mods/`. Requires Meitou 0.31 or later.
 
 ## Build
 
