@@ -8,8 +8,9 @@ namespace TraderControls;
 /// <summary>
 /// The world's side: takes the settings commands of the tick, publishes the settings with every snapshot and keeps them in the save.
 /// </summary>
-sealed class ControlsSource : ISnapshotSource, IPausedCommandHandler, IModSaveData
+sealed class ControlsSource : ISnapshotSource, IPausedCommandHandler, IModSaveData, IWorldReady
 {
+    bool _read;
     ControlsExtra? _last;
     TraderValues _shown;
 
@@ -22,8 +23,36 @@ sealed class ControlsSource : ISnapshotSource, IPausedCommandHandler, IModSaveDa
         {
             if (command is not SetTraderCommand set) continue;
 
+            var before = TraderSettings.Current.GetValues();
             TraderSettings.Current.SetValues(set.Values);
+            // a change takes effect at once: every trader restocks (spread over a few ticks) instead of waiting for its next restock
+            if (TraderSettings.Current.GetValues() != before) RestockAll(world);
         }
+    }
+
+    /// <summary>
+    /// Brings the next restock of every trader not of a played faction to now, one tick apart for up to 100 ticks, so the world does not refill
+    /// them all in one tick. A shop waiting for its first trade (the server's daily restock) keeps waiting.
+    /// </summary>
+    static void RestockAll(World world)
+    {
+        int n = 0;
+        foreach (var squad in world.Squads.All)
+        {
+            if (squad.Shop is not { } shop || shop.RestockWaits || world.Players.Of(squad.Faction) is not null) continue;
+
+            shop.NextRestockTick = Math.Min(shop.NextRestockTick, world.Tick + n++ % 100);
+        }
+    }
+
+    /// <summary>
+    /// Told once the world is ready: a new game starts from the defaults, and so does a loaded save that holds no trader settings of its own; an
+    /// imported save keeps the settings now in force (an import is no save of this mod's).
+    /// </summary>
+    public void Ready(World world, bool fromSave)
+    {
+        var kind = world.Start.Kind;
+        if (kind == WorldStartKind.NewGame || kind == WorldStartKind.Load && !_read) TraderSettings.Current.SetValues(TraderValues.Defaults);
     }
 
     /// <summary>
@@ -45,6 +74,7 @@ sealed class ControlsSource : ISnapshotSource, IPausedCommandHandler, IModSaveDa
         if (reader.ReadByte() != 1) return;
 
         TraderSettings.Current.SetValues(TraderValues.Read(reader));
+        _read = true;
     }
 
     /// <summary>

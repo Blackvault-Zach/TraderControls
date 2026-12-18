@@ -26,8 +26,7 @@ public sealed class TraderControlsMod : IMod
         context.RegisterSnapshotExtra("tc-trader-view", new ControlsExtraCodec());
         context.AddSystem("tc-trader-source", _ =>
         {
-            // a world starts with no trader settings of its own: a save that has some gives them back when it is read
-            TraderSettings.Current.SetValues(TraderValues.Defaults);
+            // the settings are set when the world is ready (ControlsSource.Ready): defaults for a new game, the save's own for a load, kept for an import
             return new ControlsSource();
         }, SystemAnchor.End);
         // a frame callback, not a HUD hook: it runs in both interfaces (a HUD control only exists in the Faithful one)
